@@ -295,27 +295,25 @@ class Fighter {
   draw() {
     ctx.save();
 
-    // Full 3-Stock Gold Aura
     if (this.meter === MAX_METER) {
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 3;
       ctx.strokeRect(this.x - 5, this.y - 5, this.width + 10, this.height + 10);
     }
 
-    // Determine main body color based on stun/state
     let bodyColor = this.color;
     if (this.state === "HITSTUN") bodyColor = "#ffffff";
     else if (this.state === "BLOCKSTUN" || this.state === "BLOCK") bodyColor = "#60a5fa";
 
-    // Idle breathing bob & walking leg stride offsets
-    const idleBob = this.state === "IDLE" ? Math.sin(this.animTick * 0.12) * 2 : 0;
-    const walkStride = this.state === "WALK" ? Math.sin(this.animTick * 0.3) * 8 : 0;
+    const tick = this.animTick || 0;
+    const idleBob = this.state === "IDLE" ? Math.sin(tick * 0.12) * 2 : 0;
+    const walkStride = this.state === "WALK" ? Math.sin(tick * 0.3) * 8 : 0;
 
     const headSize = 22;
     const headX = this.x + (this.width - headSize) / 2 + (this.state === "HITSTUN" ? -this.facing * 5 : 0);
     const headY = this.y + idleBob;
 
-    // 1. Draw Animated Legs (when standing)
+    // 1. Animated Legs
     if (!this.isCrouching) {
       ctx.fillStyle = "#1e293b";
       const legY = this.y + this.height - 34;
@@ -323,52 +321,56 @@ class Fighter {
       ctx.fillRect(this.x + 29 - walkStride, legY, 13, 34);
     }
 
-    // 2. Draw Torso / Gi / Suit
+    // 2. Torso & Sash
     const torsoY = headY + headSize + 2;
     const torsoH = this.height - headSize - (this.isCrouching ? 4 : 34);
     ctx.fillStyle = bodyColor;
     ctx.fillRect(this.x + 6, torsoY, this.width - 12, Math.max(18, torsoH));
 
-    // Sash / Tie Accent
-    ctx.fillStyle = this.secondaryColor;
+    ctx.fillStyle = this.secondaryColor || "#facc15";
     ctx.fillRect(this.x + 6, torsoY + Math.max(10, torsoH * 0.55), this.width - 12, 6);
 
-    // 3. Draw Head & Visor/Headband
+    // 3. Head, Headband & Eye
     ctx.fillStyle = this.state === "HITSTUN" ? "#ffffff" : "#f1f5f9";
     ctx.fillRect(headX, headY, headSize, headSize);
     ctx.fillStyle = bodyColor;
     ctx.fillRect(headX, headY + 4, headSize, 5);
-                     // Eye direction indicator
-ctx.fillStyle = "#0f172a";
-const eyeX = this.facing === 1 ? headX + headSize - 7 : headX + 3;
-ctx.fillRect(eyeX, headY + 11, 4, 4);
-// 4. Draw Guard Arms or Active Strike Arm
-const hitbox = this.getHitbox();
-if (hitbox && this.currentAttack) {
-// Extending Strike Limb + Hitbox Overlay
-ctx.fillStyle = this.currentAttack.color;
-ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
-} else {
-// Fighting Guard Fist
-ctx.fillStyle = this.secondaryColor;
-const guardX = this.facing === 1 ? this.x + this.width - 8 : this.x - 4;
-ctx.fillRect(guardX, torsoY + 6 + idleBob, 12, 12);
+
+    ctx.fillStyle = "#0f172a";
+    const eyeX = this.facing === 1 ? headX + headSize - 7 : headX + 3;
+    ctx.fillRect(eyeX, headY + 11, 4, 4);
+
+    // 4. Guard Fist or Active Strike Limb
+    const hitbox = this.getHitbox();
+    if (hitbox && this.currentAttack) {
+      ctx.fillStyle = this.currentAttack.color;
+      ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+    } else {
+      ctx.fillStyle = this.secondaryColor || "#facc15";
+      const guardX = this.facing === 1 ? this.x + this.width - 8 : this.x - 4;
+      ctx.fillRect(guardX, torsoY + 6 + idleBob, 12, 12);
+    }
+
+    // 5. Blue Block Shield
+    if (this.state === "BLOCK" || this.state === "BLOCKSTUN") {
+      ctx.fillStyle = "rgba(96, 165, 250, 0.75)";
+      const shieldX = this.facing === 1 ? this.x + this.width + 4 : this.x - 10;
+      ctx.fillRect(shieldX, this.y + 6, 6, this.height - 12);
+    }
+
+    // 6. State Label
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 12px monospace";
+    ctx.textAlign = "center";
+    const label =
+      this.state === "ATTACK" && this.currentAttack ? this.currentAttack.name : this.state;
+    ctx.fillText(label, this.x + this.width / 2, this.y - 10);
+
+    ctx.restore();
+  }
 }
-// 5. Blue Block Shield Visual
-if (this.state === "BLOCK" || this.state === "BLOCKSTUN") {
-ctx.fillStyle = "rgba(96, 165, 250, 0.75)";
-const shieldX = this.facing === 1 ? this.x + this.width + 4 : this.x - 10;
-ctx.fillRect(shieldX, this.y + 6, 6, this.height - 12);
-}
-// 6. State Label above Head
-ctx.fillStyle = "#cbd5e1";
-ctx.font = "bold 12px monospace";
-ctx.textAlign = "center";
-const label =
-this.state === "ATTACK" && this.currentAttack ? this.currentAttack.name : this.state;
-ctx.fillText(label, this.x + this.width / 2, this.y - 10);
-ctx.restore();
-}
-}
+
+
+  
         
 

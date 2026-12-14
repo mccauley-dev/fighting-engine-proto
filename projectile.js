@@ -21,7 +21,6 @@ class Projectile {
     draw() {
       if (!this.active) return;
       ctx.save();
-      // Outer glow core
       ctx.fillStyle = this.attackData.color;
       ctx.beginPath();
       ctx.ellipse(
@@ -35,7 +34,6 @@ class Projectile {
       );
       ctx.fill();
   
-      // Inner bright plasma core
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.ellipse(
@@ -52,7 +50,6 @@ class Projectile {
     }
   }
   
-  // Solid Collision Pushbox: prevents fighters from walking through each other
   function resolvePushboxes(f1, f2) {
     const overlapX = Math.min(f1.x + f1.width, f2.x + f2.width) - Math.max(f1.x, f2.x);
     const overlapY = Math.min(f1.y + f1.height, f2.y + f2.height) - Math.max(f1.y, f2.y);
@@ -67,7 +64,6 @@ class Projectile {
         f2.x -= push;
       }
   
-      // Clamp both fighters inside arena walls
       f1.x = Math.max(20, Math.min(canvas.width - f1.width - 20, f1.x));
       f2.x = Math.max(20, Math.min(canvas.width - f2.width - 20, f2.x));
     }
