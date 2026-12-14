@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2D Fighting Engine Prototype — Mobile & PC</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arena-wrapper">
+    <div class="hud">
+      <div class="bar-bg"><div id="p1-health" class="health"></div></div>
+      <div class="timer" id="status-text">FIGHT</div>
+      <div class="bar-bg"><div id="p2-health" class="health"></div></div>
+    </div>
+
+    <div id="p1-combo" class="combo-display">2 HIT COMBO!</div>
+    <div id="p2-combo" class="combo-display">2 HIT COMBO!</div>
+
+    <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+    <div class="meter-hud">
+      <div class="meter-box">
+        <div class="meter-label">
+          <span>P1 MANIFEST GAUGE</span>
+          <span id="p1-stocks-text">0 / 3 STOCKS</span>
+        </div>
+        <div class="stocks-row" id="p1-meter-row">
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="meter-box">
+        <div class="meter-label">
+          <span id="p2-stocks-text">0 / 3 STOCKS</span>
+          <span id="p2-mode-label">P2: 2P MANUAL</span>
+        </div>
+        <div class="stocks-row" id="p2-meter-row">
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+          <div class="stock-seg"><div class="stock-fill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Screen Touch Arcade Pad -->
+  <div class="touch-pad">
+    <div class="dpad">
+      <button class="t-btn dir up" data-key="KeyW">&uarr;</button>
+      <button class="t-btn dir left" data-key="KeyA">&larr;</button>
+      <button class="t-btn dir down" data-key="KeyS">&darr;</button>
+      <button class="t-btn dir right" data-key="KeyD">&rarr;</button>
+    </div>
+
+    <div class="utility-btns">
+      <button class="t-btn util" id="btn-dummy">AI (T)</button>
+      <button class="t-btn util" id="btn-meter">MAX (M)</button>
+      <button class="t-btn util" id="btn-reset">RESET (R)</button>
+    </div>
+
+    <div class="action-btns">
+      <button class="t-btn atk light" data-attack="LIGHT">L</button>
+      <button class="t-btn atk heavy" data-attack="HEAVY">H</button>
+      <button class="t-btn atk special" data-attack="SPECIAL">S</button>
+      <button class="t-btn atk ex" data-attack="EX_SPECIAL">EX</button>
+      <button class="t-btn atk super" data-attack="SUPER">SUPER</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div><strong>Player 1:</strong> A/D Move | W Jump | S Crouch | <strong>J</strong> Light &rarr; <strong>K</strong> Heavy &rarr; <strong>L</strong> Special | <strong>U</strong> EX | <strong>I</strong> SUPER</div>
+    <div><strong>Training Tools:</strong> <strong>T</strong> Cycle Dummy AI | <strong>M</strong> Max 3 Stocks | <strong>R</strong> Reset Round</div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="fighter.js"></script>
+  <script src="main.js"></script>
+  <script src="touch.js"></script>
+</body>
+</html>
