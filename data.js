@@ -10,6 +10,7 @@ const MAX_METER = 300;
 
 let hitstopFrames = 0;
 let screenFlashFrames = 0;
+let projectiles = [];
 
 const DUMMY_MODES = ["2P MANUAL", "DUMMY: IDLE", "DUMMY: BLOCK", "DUMMY: COUNTER"];
 let dummyModeIndex = 0;
@@ -33,7 +34,7 @@ const ATTACKS = {
     offsetY: 22,
     knockback: 10,
     dashVelocity: 0,
-    cancelsInto: ["HEAVY", "SPECIAL", "EX_SPECIAL", "SUPER"],
+    cancelsInto: ["HEAVY", "SPECIAL", "PROJECTILE", "EX_SPECIAL", "SUPER"],
     color: "#38bdf8"
   },
   HEAVY: {
@@ -54,8 +55,31 @@ const ATTACKS = {
     offsetY: 40,
     knockback: 15,
     dashVelocity: 4,
-    cancelsInto: ["SPECIAL", "EX_SPECIAL", "SUPER"],
+    cancelsInto: ["SPECIAL", "PROJECTILE", "EX_SPECIAL", "SUPER"],
     color: "#facc15"
+  },
+  PROJECTILE: {
+    name: "ENERGY WAVE",
+    isProjectile: true,
+    meterCost: 0,
+    meterGainHit: 30,
+    meterGainBlock: 12,
+    startup: 10,
+    active: 4,
+    recovery: 18,
+    damage: 10,
+    chipDamage: 3,
+    hitstun: 18,
+    blockstun: 13,
+    hitstop: 4,
+    width: 34,
+    height: 26,
+    offsetY: 32,
+    speed: 9.5,
+    knockback: 18,
+    dashVelocity: 0,
+    cancelsInto: ["SUPER"],
+    color: "#22d3ee"
   },
   SPECIAL: {
     name: "SPECIAL",
