@@ -179,90 +179,93 @@
     height: 100%;
   }
   
-  /* Touch Arcade Controls */
-  .touch-pad {
-    width: min(900px, 96vw);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0.75rem;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: manipulation;
-  }
+ /* Mobile Phone Fit (Portrait & Landscape) */
+@media (max-width: 920px) {
+    body {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      justify-content: space-between;
+      padding: 6px 0;
+      gap: 4px;
+    }
   
-  .dpad {
-    display: grid;
-    grid-template-columns: repeat(3, 52px);
-    grid-template-rows: repeat(2, 52px);
-    gap: 6px;
-  }
+    .controls {
+      display: none;
+    }
   
-  .dpad .up { grid-column: 2; grid-row: 1; }
-  .dpad .left { grid-column: 1; grid-row: 2; }
-  .dpad .down { grid-column: 2; grid-row: 2; }
-  .dpad .right { grid-column: 3; grid-row: 2; }
+    .arena-wrapper {
+      width: 96vw;
+      max-height: 56dvh;
+      aspect-ratio: auto;
+      flex: 1;
+    }
   
-  .utility-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+    .hud {
+      top: 6px;
+      left: 10px;
+      right: 10px;
+    }
   
-  .action-btns {
-    display: grid;
-    grid-template-columns: repeat(3, 56px);
-    gap: 8px;
-  }
+    .bar-bg {
+      height: 14px;
+    }
   
-  .t-btn {
-    background: #1e293b;
-    color: #f8fafc;
-    border: 2px solid #475569;
-    border-radius: 10px;
-    font-weight: 800;
-    font-size: 0.95rem;
-    cursor: pointer;
-    touch-action: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-  }
+    .timer {
+      font-size: 0.78rem;
+      min-width: 85px;
+      padding: 0.15rem 0.45rem;
+    }
   
-  .t-btn:active,
-  .t-btn.pressed {
-    transform: scale(0.93);
-    border-color: #38bdf8;
-    background: #334155;
-  }
+    .combo-display {
+      top: 30px;
+      font-size: 0.95rem;
+    }
   
-  .t-btn.util {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.75rem;
-    min-height: 34px;
-    color: #cbd5e1;
-  }
+    .meter-hud {
+      bottom: 6px;
+      left: 10px;
+      right: 10px;
+      gap: 0.8rem;
+    }
   
-  .t-btn.light { border-color: #38bdf8; color: #38bdf8; }
-  .t-btn.heavy { border-color: #facc15; color: #facc15; }
-  .t-btn.special { border-color: #a855f7; color: #c084fc; }
-  .t-btn.ex { border-color: #f59e0b; color: #fbbf24; }
-  .t-btn.super {
-    grid-column: span 2;
-    border-color: #f43f5e;
-    background: #881337;
-    color: #ffe4e6;
-  }
+    .meter-label {
+      font-size: 0.62rem;
+    }
   
-  @media (max-width: 768px) {
-    .controls { display: none; }
-    .hud { top: 8px; left: 10px; right: 10px; }
-    .bar-bg { height: 16px; }
-    .timer { font-size: 0.85rem; min-width: 95px; padding: 0.2rem 0.5rem; }
-    .meter-hud { bottom: 8px; left: 10px; right: 10px; gap: 1rem; }
-    .meter-label { font-size: 0.65rem; }
-    .stocks-row { height: 10px; }
+    .stocks-row {
+      height: 8px;
+    }
+  
+    /* Compact Arcade Touch Pad */
+    .touch-pad {
+      width: 96vw;
+      padding: 2px 6px 6px;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+  
+    .dpad {
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(2, 42px);
+      gap: 4px;
+    }
+  
+    .action-btns {
+      grid-template-columns: repeat(3, 46px);
+      gap: 5px;
+    }
+  
+    .t-btn {
+      min-height: 40px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+  
+    .t-btn.util {
+      min-height: 28px;
+      font-size: 0.68rem;
+      padding: 0.2rem 0.45rem;
+    }
   }
     
