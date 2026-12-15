@@ -64,6 +64,26 @@
   #p2-health {
     background: #f43f5e;
   }
+  .bar-bg {
+    position: relative;
+  }
+  
+  .health {
+    position: relative;
+    z-index: 2;
+  }
+  .health-trail {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 100%;
+    background: #facc15;
+    transition: width 0.45s ease-out 0.15s;
+    z-index: 1;
+  }
+  .health-trail.p1 { right: 0; }
+  .health-trail.p2 { left: 0; }
+  
   
   .timer {
     background: #0f172a;

@@ -1,10 +1,11 @@
 class Fighter {
-  constructor({ startX, y, color, secondaryColor, healthId, comboId, meterRowId, stocksTextId, name }) {
+  constructor({ startX, y, color, secondaryColor, healthId, trailId, comboId, meterRowId, stocksTextId, name }) {
     this.startX = startX;
     this.startY = y;
     this.color = color;
     this.secondaryColor = secondaryColor || "#f8fafc";
     this.healthEl = document.getElementById(healthId);
+    this.trailEl = document.getElementById(trailId);
     this.comboEl = document.getElementById(comboId);
     this.meterSegments = document.querySelectorAll(`#${meterRowId} .stock-seg`);
     this.stocksTextEl = document.getElementById(stocksTextId);
@@ -36,6 +37,7 @@ class Fighter {
     this.shouldCounterAttack = false;
 
     this.healthEl.style.width = "100%";
+    if (this.trailEl) this.trailEl.style.width = "100%";
     this.resetCombo();
     this.updateMeterHUD();
   }
@@ -88,6 +90,7 @@ class Fighter {
       if (type === "SUPER") {
         screenFlashFrames = 14;
         hitstopFrames = 12;
+        sfx.playSuperFlash();
       }
     }
 
@@ -149,6 +152,9 @@ class Fighter {
     const isBlocking = this.isGrounded() && this.isHoldingBack && this.canAct();
     hitstopFrames = attackData.hitstop;
 
+    const impactX = this.x + this.width / 2;
+    const impactY = this.y + this.height * 0.38;
+
     if (isBlocking) {
       this.state = "BLOCKSTUN";
       this.stunFrames = attackData.blockstun;
@@ -158,6 +164,10 @@ class Fighter {
       this.addMeter(Math.floor(attackData.meterGainBlock * 0.5));
       attacker.resetCombo();
       this.shouldCounterAttack = true;
+
+      sfx.playBlock();
+      spawnSparks(impactX, impactY, "#60a5fa", 10);
+      triggerScreenShake(4, 3);
     } else {
       if (this.state === "HITSTUN") {
         attacker.incrementCombo();
@@ -172,9 +182,14 @@ class Fighter {
       attacker.addMeter(attackData.meterGainHit);
       this.addMeter(Math.floor(attackData.meterGainHit * 0.4));
       this.shouldCounterAttack = true;
+
+      sfx.playHit(attackData.name);
+      spawnSparks(impactX, impactY, attackData.color, attackData.damage >= 20 ? 22 : 12);
+      triggerScreenShake(attackData.hitstop + 2, Math.min(12, attackData.damage * 0.35));
     }
 
     this.healthEl.style.width = `${this.health}%`;
+    if (this.trailEl) this.trailEl.style.width = `${this.health}%`;
   }
 
   incrementCombo() {
@@ -191,7 +206,7 @@ class Fighter {
   }
 
   update(opponent, input) {
-    this.animTick++;
+    this.animTick = (this.animTick || 0) + 1;
 
     if (this.isGrounded() && this.canAct()) {
       this.facing = opponent.x >= this.x ? 1 : -1;
@@ -264,14 +279,15 @@ class Fighter {
     if (this.state === "ATTACK" && this.currentAttack) {
       this.attackFrame++;
 
-      // Spawn fireball projectile right when startup finishes
       if (
         this.currentAttack.isProjectile &&
         !this.projectileSpawned &&
         this.attackFrame === this.currentAttack.startup + 1
       ) {
         this.projectileSpawned = true;
-        const spawnX = this.facing === 1 ? this.x + this.width + 6 : this.x - this.currentAttack.width - 6;
+        sfx.playProjectile();
+        const spawnX =
+          this.facing === 1 ? this.x + this.width + 6 : this.x - this.currentAttack.width - 6;
         projectiles.push(
           new Projectile({
             x: spawnX,
@@ -310,10 +326,10 @@ class Fighter {
     const walkStride = this.state === "WALK" ? Math.sin(tick * 0.3) * 8 : 0;
 
     const headSize = 22;
-    const headX = this.x + (this.width - headSize) / 2 + (this.state === "HITSTUN" ? -this.facing * 5 : 0);
+    const headX =
+      this.x + (this.width - headSize) / 2 + (this.state === "HITSTUN" ? -this.facing * 5 : 0);
     const headY = this.y + idleBob;
 
-    // 1. Animated Legs
     if (!this.isCrouching) {
       ctx.fillStyle = "#1e293b";
       const legY = this.y + this.height - 34;
@@ -321,56 +337,38 @@ class Fighter {
       ctx.fillRect(this.x + 29 - walkStride, legY, 13, 34);
     }
 
-    // 2. Torso & Sash
-    const torsoY = headY + headSize + 2;
-    const torsoH = this.height - headSize - (this.isCrouching ? 4 : 34);
+    const torsoY = headY + headSize + 2; const torsoH = this.height - headSize - (this.isCrouching ? 4 : 34);
     ctx.fillStyle = bodyColor;
     ctx.fillRect(this.x + 6, torsoY, this.width - 12, Math.max(18, torsoH));
-
     ctx.fillStyle = this.secondaryColor || "#facc15";
     ctx.fillRect(this.x + 6, torsoY + Math.max(10, torsoH * 0.55), this.width - 12, 6);
-
-    // 3. Head, Headband & Eye
     ctx.fillStyle = this.state === "HITSTUN" ? "#ffffff" : "#f1f5f9";
     ctx.fillRect(headX, headY, headSize, headSize);
     ctx.fillStyle = bodyColor;
     ctx.fillRect(headX, headY + 4, headSize, 5);
-
     ctx.fillStyle = "#0f172a";
     const eyeX = this.facing === 1 ? headX + headSize - 7 : headX + 3;
     ctx.fillRect(eyeX, headY + 11, 4, 4);
-
-    // 4. Guard Fist or Active Strike Limb
     const hitbox = this.getHitbox();
     if (hitbox && this.currentAttack) {
-      ctx.fillStyle = this.currentAttack.color;
-      ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
+    ctx.fillStyle = this.currentAttack.color;
+    ctx.fillRect(hitbox.x, hitbox.y, hitbox.width, hitbox.height);
     } else {
-      ctx.fillStyle = this.secondaryColor || "#facc15";
-      const guardX = this.facing === 1 ? this.x + this.width - 8 : this.x - 4;
-      ctx.fillRect(guardX, torsoY + 6 + idleBob, 12, 12);
+    ctx.fillStyle = this.secondaryColor || "#facc15";
+    const guardX = this.facing === 1 ? this.x + this.width - 8 : this.x - 4;
+    ctx.fillRect(guardX, torsoY + 6 + idleBob, 12, 12);
     }
-
-    // 5. Blue Block Shield
     if (this.state === "BLOCK" || this.state === "BLOCKSTUN") {
-      ctx.fillStyle = "rgba(96, 165, 250, 0.75)";
-      const shieldX = this.facing === 1 ? this.x + this.width + 4 : this.x - 10;
-      ctx.fillRect(shieldX, this.y + 6, 6, this.height - 12);
+    ctx.fillStyle = "rgba(96, 165, 250, 0.75)";
+    const shieldX = this.facing === 1 ? this.x + this.width + 4 : this.x - 10;
+    ctx.fillRect(shieldX, this.y + 6, 6, this.height - 12);
     }
-
-    // 6. State Label
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     const label =
-      this.state === "ATTACK" && this.currentAttack ? this.currentAttack.name : this.state;
+    this.state === "ATTACK" && this.currentAttack ? this.currentAttack.name : this.state;
     ctx.fillText(label, this.x + this.width / 2, this.y - 10);
-
     ctx.restore();
-  }
-}
-
-
-  
-        
-
+    }
+    }

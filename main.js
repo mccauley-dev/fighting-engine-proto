@@ -4,6 +4,7 @@ const player1 = new Fighter({
   color: "#10b981",
   secondaryColor: "#dc2626",
   healthId: "p1-health",
+  trailId: "p1-trail",
   comboId: "p1-combo",
   meterRowId: "p1-meter-row",
   stocksTextId: "p1-stocks-text",
@@ -16,6 +17,7 @@ const player2 = new Fighter({
   color: "#f43f5e",
   secondaryColor: "#facc15",
   healthId: "p2-health",
+  trailId: "p2-trail",
   comboId: "p2-combo",
   meterRowId: "p2-meter-row",
   stocksTextId: "p2-stocks-text",
@@ -52,14 +54,11 @@ function getDummyInput(dummy) {
   }
 
   return null;
-}
-
-const keys = {};
+} const keys = {};
 window.addEventListener("keydown", (e) => {
   if (e.repeat) return;
   keys[e.code] = true;
 
-  // Player 1 Controls
   if (e.code === "KeyJ") player1.bufferAttack("LIGHT");
   if (e.code === "KeyK") player1.bufferAttack("HEAVY");
   if (e.code === "KeyL") player1.bufferAttack("SPECIAL");
@@ -67,7 +66,6 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyU") player1.bufferAttack("EX_SPECIAL");
   if (e.code === "KeyI") player1.bufferAttack("SUPER");
 
-  // Player 2 Controls
   if (DUMMY_MODES[dummyModeIndex] === "2P MANUAL") {
     if (e.code === "Digit1" || e.code === "Numpad1") player2.bufferAttack("LIGHT");
     if (e.code === "Digit2" || e.code === "Numpad2") player2.bufferAttack("HEAVY");
@@ -77,7 +75,6 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "Digit5" || e.code === "Numpad5") player2.bufferAttack("SUPER");
   }
 
-  // Training Mode Shortcuts
   if (e.code === "KeyT") {
     dummyModeIndex = (dummyModeIndex + 1) % DUMMY_MODES.length;
     document.getElementById("p2-mode-label").textContent = `P2: ${DUMMY_MODES[dummyModeIndex]}`;
@@ -93,6 +90,7 @@ window.addEventListener("keydown", (e) => {
     player1.reset();
     player2.reset();
     projectiles = [];
+    sparks = [];
     document.getElementById("status-text").textContent = "FIGHT";
   }
 });
@@ -105,9 +103,7 @@ function boxesOverlap(a, b) {
     a.y < b.y + b.height &&
     a.y + a.height > b.y
   );
-}
-
-function gameLoop() {
+} function gameLoop() {
   if (hitstopFrames > 0) {
     hitstopFrames--;
     requestAnimationFrame(gameLoop);
@@ -116,46 +112,45 @@ function gameLoop() {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+  ctx.save();
+  if (shakeFrames > 0) {
+    const dx = (Math.random() - 0.5) * shakeIntensity * 2;
+    const dy = (Math.random() - 0.5) * shakeIntensity * 2;
+    ctx.translate(dx, dy);
+    shakeFrames--;
+  }
+
   if (screenFlashFrames > 0) {
     ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     screenFlashFrames--;
   }
 
-  const p1Input = {
-    left: keys["KeyA"],
-    right: keys["KeyD"],
-    up: keys["KeyW"],
-    down: keys["KeyS"]
+  const p1Input = { left: keys["KeyA"], right: keys["KeyD"], up: keys["KeyW"], down: keys["KeyS"] };
+  const p2Input = getDummyInput(player2) || {
+    left: keys["ArrowLeft"],
+    right: keys["ArrowRight"],
+    up: keys["ArrowUp"],
+    down: keys["ArrowDown"]
   };
-
-  const p2Input =
-    getDummyInput(player2) || {
-      left: keys["ArrowLeft"],
-      right: keys["ArrowRight"],
-      up: keys["ArrowUp"],
-      down: keys["ArrowDown"]
-    };
 
   player1.update(player2, p1Input);
   player2.update(player1, p2Input);
-
-  // Solid character pushboxes
   resolvePushboxes(player1, player2);
 
-  // Auto-refill health in Training Dummy modes
   if (DUMMY_MODES[dummyModeIndex] !== "2P MANUAL") {
     if (player2.health <= 15 && player2.canAct()) {
       player2.health = 100;
       player2.healthEl.style.width = "100%";
+      if (player2.trailEl) player2.trailEl.style.width = "100%";
     }
     if (player1.health <= 15 && player1.canAct()) {
       player1.health = 100;
       player1.healthEl.style.width = "100%";
+      if (player1.trailEl) player1.trailEl.style.width = "100%";
     }
   }
 
-  // Update & check fireball projectiles
   projectiles.forEach((proj) => {
     proj.update();
     const target = proj.owner === player1 ? player2 : player1;
@@ -167,7 +162,6 @@ function gameLoop() {
   });
   projectiles = projectiles.filter((p) => p.active);
 
-  // Check melee hitboxes
   const p1Hit = player1.getHitbox();
   if (p1Hit && !player1.hasConnectedThisAttack && boxesOverlap(p1Hit, player2)) {
     player1.hasConnectedThisAttack = true;
@@ -191,8 +185,12 @@ function gameLoop() {
   player1.draw();
   player2.draw();
   projectiles.forEach((proj) => proj.draw());
+  updateAndDrawSparks();
 
+  ctx.restore();
   requestAnimationFrame(gameLoop);
 }
 
 gameLoop();
+
+
